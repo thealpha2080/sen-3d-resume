@@ -105,6 +105,9 @@ function Lights() {
 }
 
 // me.glb：模型 + glb 自带相机动画（滚动分 5 段擦除）+ 自动对焦 + 眼睛跟随
+// 贴纸材质：哑光纸质（粗糙度高、环境反射弱），高光不会把贴纸洗白
+const stickerLook = { roughness: 0.92, envMapIntensity: 0.6 }
+
 function Man2({
   focusRef,
   frameRef,
@@ -135,13 +138,16 @@ function Man2({
 
   const eye = {
     enabled: true,
-    gain: 3,
-    maxYaw: 15,
+    gain: 1,
+    maxYaw: 14,
     maxPitch: 8,
     invertX: false,
     invertY: false,
-    smooth: 0.44,
-    crossEye: 45,
+    smooth: 0.2,
+    crossEye: 0,
+    slideGain: 1.6, // 平移式虹膜：光标离眼睛多远（屏幕宽的 1/slideGain）时走满 slide
+    slideCross: 0.9, // 斗鸡眼：光标在两眼中间时虹膜向内收的比例（0 = 关）
+    slideY: 0.25, // 上下可动范围 = 左右的这一比例（眼睛开口窄）
     crossRadius: 0.25,
   }
 
@@ -166,6 +172,30 @@ function Man2({
       if (o.name === 'focus-start' || o.name === 'focus-0') startPoint = o
       if (o.name === 'focus-works') focusNode = o
       if (POINTS.includes(o.name)) pmap[o.name] = o
+      // 眼睛开口/虹膜等镂空件（glb extras alphaMask）：按 alphaTest 硬裁切，不走半透明混合
+      if (o.isMesh && o.userData?.alphaMask) {
+        o.castShadow = false // 阴影深度图不认镂空，会在眼白上投出黑斑
+        const mats = Array.isArray(o.material) ? o.material : [o.material]
+        mats.forEach((m: any) => {
+          m.transparent = false
+          m.alphaTest = 0.5
+          m.depthWrite = true
+          m.needsUpdate = true
+        })
+      }
+      // 贴纸：哑光（纸质），避免高光 + Bloom 把贴纸洗成一片雾
+      if (o.isMesh && /^sticker/i.test(o.name)) {
+        const mats = Array.isArray(o.material) ? o.material : [o.material]
+        mats.forEach((m: any) => {
+          m.roughness = stickerLook.roughness
+          m.envMapIntensity = stickerLook.envMapIntensity
+          m.needsUpdate = true
+        })
+      }
+      if (o.isMesh && /^white_/.test(o.name)) {
+        o.castShadow = false
+        o.receiveShadow = false
+      }
       if (/eye/i.test(o.name)) {
         // 平滑着色：重算平滑顶点法线 + 关闭 flatShading
         if (o.isMesh) {
@@ -176,7 +206,14 @@ function Man2({
             m.needsUpdate = true
           })
         }
-        eyes.push({ obj: o, base: o.quaternion.clone(), x: o.position.x })
+        // slide（glb extras）：虹膜在眼白上平移的最大距离（模型单位）；没有则按旧方式绕自身原点转动
+        eyes.push({
+          obj: o,
+          base: o.quaternion.clone(),
+          basePos: o.position.clone(),
+          slide: o.userData?.slide ?? 0,
+          x: o.position.x,
+        })
       }
     })
     // 按本地 x 定左右：最左眼 sx=-1、最右眼 sx=+1，用于斗鸡眼内转方向
@@ -483,6 +520,20 @@ function Man2({
     const convRad = THREE.MathUtils.degToRad(eye.crossEye) * convWeight
 
     for (const e of eyes) {
+      if (e.slide) {
+        // 平移式虹膜：在父级（脸）本地 x/y 平面内滑动，眼皮镂空自然遮挡
+        const nx = THREE.MathUtils.clamp(sx * mx * eye.slideGain, -1, 1)
+        const ny = THREE.MathUtils.clamp(sy * my * eye.slideGain, -1, 1)
+        // 斗鸡眼：光标靠近两眼中间时，两个虹膜都往鼻梁方向收
+        const inward = -e.sx * convWeight * e.slide * eye.slideCross
+        tmpVec.current.set(
+          e.basePos.x + nx * e.slide * (1 - convWeight) + inward,
+          e.basePos.y + ny * e.slide * eye.slideY,
+          e.basePos.z,
+        )
+        e.obj.position.lerp(tmpVec.current, eye.smooth)
+        continue
+      }
       const yaw = yawBase - e.sx * convRad
       tmpEuler.current.set(pitch, yaw, 0)
       tmpQuat.current.setFromEuler(tmpEuler.current)
@@ -517,7 +568,7 @@ function Post2({
 }) {
   const post = {
     bloomIntensity: 0.6,
-    bloomThreshold: 0.82,
+    bloomThreshold: 0.95,
     dof: true,
     startBokeh: 7.4,
     startRange: 2.0,
