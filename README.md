@@ -1,4 +1,4 @@
-<h1 align="center">About Sen · 3D 个人简历</h1>
+<h1 align="center">3D 个人简历</h1>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-blue.svg?style=flat" alt="License MIT"></a>
@@ -20,10 +20,6 @@
   <a href="#部署">部署</a> |
   <a href="#源码-vs-零代码">源码 vs 零代码</a> |
   <a href="README.en.md">English</a>
-</p>
-
-<p align="center">
-  <a href="https://about.senbuzy.com/"><img src="docs/preview.jpg" alt="3D 简历首屏：滚动驱动的人物模型 + 前景 About 文案" width="800"></a>
 </p>
 
 一个基于 **React Three Fiber + TypeScript** 的滚动式个人 3D 简历：一层固定的 3D 背景（会随滚动运镜的人物模型）+ 一层可滚动的 HTML 内容（About → 履历 → 作品集）。相机路径直接复用 glb 里烘好的动画，滚动条只是「刮」时间轴，再叠上自动对焦景深和眼球跟随光标。纯前端 SPA，`npm run build` 出来就是一个静态 `dist/`，扔哪都能跑。
@@ -90,13 +86,13 @@ npm run lint       # ESLint
 ## 素材与媒体
 
 - **作品详情默认是占位。** 开源版本不含作者的作品详情与媒体：画廊保留各板块 / 作品**标题**，点开详情统一显示占位文案（改 `works.ts` 的 `detailPlaceholder / phImageLabel / phButtonLabel`）。想填充某个作品，写一个 `src/content/works/<slug>.md` 即可自动渲染成完整详情。
-- **`public/works/` 默认不入 git**（体积大且属个人内容，见 `.gitignore`）——仅保留 4 张板块封面图 `public/works/covers/*.jpg`；其余媒体请自行放置或走 CDN，用 `/works/...` 绝对路径引用。
-- `public/models/`、`public/images/`、`public/textures/`、`public/fonts/` 里的素材已入库。其中人物模型、品牌 logo、图片属于个人内容（见 [`NOTICE`](NOTICE)）；字体 / HDR 为第三方素材，复用前请各自核对许可。
+- **作品媒体**：图片放在 `public/works/<slug>/`，在 md 里用相对路径 `works/<slug>/...` 引用（部署到子目录也能用）。图片入 git，视频不入 git（见 `web/.gitignore`），请走 CDN。板块卡片的图标在 `src/ui/WorkIcons.tsx`（按板块 id）。
+- `public/models/`、`public/textures/`、`public/fonts/` 里的素材已入库。其中人物模型属于个人内容（见 [`NOTICE`](NOTICE)）；字体 / HDR 为第三方素材，复用前请各自核对许可。
 - `scripts/compress-media.sh` 用 ffmpeg 原地压缩 `public` 下的图 / 视频（最大宽 1920，视频 H.264 ~2Mbps），仅当压得更小才覆盖。
 
 ## 换人物模型
 
-想换成你自己的人物，替换 `public/models/me.glb`（源文件是仓库根的 [`blender/sen.blend`](blender)，在 Blender 里改完导出 glb 覆盖它），或改写 `src/scene/Scene.tsx` 用你自己的场景。代码按**对象名字**在 glb 里查找以下内容，缺哪个对应功能就失效：
+想换成你自己的人物，替换 `public/models/me.glb`（在 Blender 里编辑你的场景并导出 glb 覆盖它），或改写 `src/scene/Scene.tsx` 用你自己的场景。代码按**对象名字**在 glb 里查找以下内容，缺哪个对应功能就失效：
 
 | glb 里要有 | 作用 | 缺了会怎样 |
 | --- | --- | --- |
@@ -138,9 +134,7 @@ export const FRAMES_PER_NODE = 50
 | 目录 | 内容 |
 | --- | --- |
 | [`web/`](web) | 前端应用（React Three Fiber + TypeScript），所有代码约定都在这里 |
-| [`blender/`](blender) | 场景三维源文件 `sen.blend`（人物 + 相机动画 + 对焦锚点），导出前编辑的源头 |
 | [`tutor/`](tutor) | 面向使用者的改造教程（部署、贴纸、眼球、intro3d 导模型） |
-| [`docs/`](docs) | README 用到的预览图 |
 | [`CLAUDE.md`](CLAUDE.md) [`AGENTS.md`](AGENTS.md) | 面向 AI 编码助手的协作约定 |
 | [`LICENSE`](LICENSE) [`NOTICE`](NOTICE) | 许可与内容声明 |
 
@@ -163,9 +157,9 @@ web/
     ui/
       Resume.tsx         履历时间轴（含个人数据）
       Works.tsx          作品集画廊 + 详情弹窗
-      LoadingScreen.tsx / NoiseOverlay.tsx / SocialIcons.tsx / ZooopLogo.tsx
+      LoadingScreen.tsx / NoiseOverlay.tsx / SocialIcons.tsx
   public/
-    models/  fonts/  images/  textures/   静态素材
+    models/  fonts/  textures/   静态素材
   scripts/compress-media.sh                媒体压缩脚本（ffmpeg，原地压缩）
 ```
 

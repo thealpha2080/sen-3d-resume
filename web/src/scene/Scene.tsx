@@ -68,14 +68,14 @@ function GradientBackground() {
 // 所有光源（HDRI 环境 + 半球 + 主/补方向光）
 function Lights() {
   const c = {
-    envIntensity: 0.85,
+    envIntensity: 0.6,
     hemiIntensity: 1.15,
     hemiSky: '#ffffff',
     hemiGround: '#404040',
-    keyIntensity: 2.35,
+    keyIntensity: 1.5,
     keyColor: '#ffd9c6',
     keyPos: [5, 8, 5] as [number, number, number],
-    fillIntensity: 2.25,
+    fillIntensity: 1.2,
     fillColor: '#9fc6ff',
     fillPos: [-5, 4, -4] as [number, number, number],
   }
@@ -87,9 +87,9 @@ function Lights() {
         rotationX={0}
         rotationY={0}
         rotationZ={0}
-        asBackground={false}
-        bgIntensity={0.4}
-        bgBlur={0}
+        asBackground={true}
+        bgIntensity={0.5}
+        bgBlur={0.1}
       />
       <hemisphereLight args={[c.hemiSky, c.hemiGround, c.hemiIntensity]} />
       <directionalLight
@@ -297,7 +297,7 @@ function Man2({
     const a = 1 - Math.pow(cam.damping, dt)
 
     // 1) 由履历锚点（文档坐标）算连续索引 s：
-    //    顶部 s≈-1，sysu 居中 s=0，hotsar=1 … zooop=4
+    //    顶部 s≈-1，第 1 条居中 s=0，第 2 条=1 … 第 5 条=4
     if (!anchorEls.current) {
       anchorEls.current = POINTS.map((n) => document.querySelector(`[data-point="${n}"]`))
     }
@@ -580,8 +580,6 @@ export default function Scene() {
   const dofRangeRef = useRef(0.15)
   return (
     <>
-      <GradientBackground />
-
       <Suspense fallback={null}>
         <Lights />
         <Man2 focusRef={focusRef} frameRef={frameRef} dofBokehRef={dofBokehRef} dofRangeRef={dofRangeRef} />

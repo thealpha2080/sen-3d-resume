@@ -1,6 +1,6 @@
 ---
 title: 示例作品 · Example Work
-banner: /works/example/banner.jpg
+banner: works/example/banner.jpg
 year: 2026
 role: 设计 / 开发
 tags: [互动项目, 示例标签]
@@ -27,7 +27,7 @@ link: https://example.com
 
 ![示例配图](/works/example/1.jpg)
 
-<video src="/works/example/demo.mp4" autoplay muted loop playsinline></video>
+<video src="works/example/demo.mp4" autoplay muted loop playsinline></video>
 
 ---
 
@@ -39,5 +39,5 @@ frontmatter 可用字段（均可选）：
 | `banner` | 顶部 banner 图路径（缺省用渐变占位） |
 | `year` | 年份 |
 | `role` | 角色 / 担当 |
-| `tags` | 标签数组，如 `[互动项目, 虎啸奖]` |
+| `tags` | 标签数组，如 `[互动项目, 示例标签]` |
 | `link` | 外链，渲染成「访问作品」按钮 |

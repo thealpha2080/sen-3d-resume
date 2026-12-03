@@ -2,10 +2,10 @@
 //
 // frontmatter（--- 之间）字段（均可选）：
 //   title   标题（缺省回退列表里的作品名）
-//   banner  顶部 banner 图路径（如 /works/guqin/banner.jpg；缺省用渐变占位）
+//   banner  顶部 banner 图路径（如 /works/<slug>/banner.jpg；缺省用渐变占位）
 //   year    年份
 //   role    角色 / 担当
-//   tags    标签数组：[互动项目, 虎啸奖]
+//   tags    标签数组：[互动项目, 示例标签]
 //   link    外链（“访问作品”按钮）
 // 正文（frontmatter 之后）写 markdown：文字 / 图 ![](...) / 视频 <video src=...>。
 //

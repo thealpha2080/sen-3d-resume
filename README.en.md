@@ -1,4 +1,4 @@
-<h1 align="center">About Sen · 3D Personal Résumé</h1>
+<h1 align="center">3D Personal Résumé</h1>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/code-MIT-blue.svg?style=flat" alt="License MIT"></a>
@@ -20,10 +20,6 @@
   <a href="#deploy">Deploy</a> |
   <a href="#source-vs-no-code">Source vs No-Code</a> |
   <a href="README.md">简体中文</a>
-</p>
-
-<p align="center">
-  <a href="https://about.senbuzy.com/"><img src="docs/preview.jpg" alt="The 3D résumé hero: a scroll-driven character model behind the foreground About copy" width="800"></a>
 </p>
 
 A scroll-driven personal 3D résumé built on **React Three Fiber + TypeScript**: one fixed 3D background (a character model that reacts to scroll) plus scrollable HTML content in front (About → résumé → works). The camera path is the animation baked into the glb — the scrollbar just wipes through its timeline — with auto-focus depth-of-field and eye-follows-cursor layered on top. It's a pure front-end SPA: `npm run build` gives you a static `dist/` that runs anywhere.
@@ -90,13 +86,13 @@ Work details use minimal markdown: one `.md` per work, linked via the `slug` on 
 ## Assets & Media
 
 - **Work details are placeholders by default.** The open-source version ships without the author's work details or media: the gallery keeps each section / work **title**, and opening a detail shows a shared placeholder (change `detailPlaceholder / phImageLabel / phButtonLabel` in `works.ts`). To fill one in, write a `src/content/works/<slug>.md` and it renders as a full detail.
-- **`public/works/` is not tracked by git by default** (large and personal, see `.gitignore`) — only the 4 section covers `public/works/covers/*.jpg` are kept; place other media yourself or serve it from a CDN, referenced with `/works/...` absolute paths.
-- Assets in `public/models/`, `public/images/`, `public/textures/`, `public/fonts/` are tracked. Among them the character model, brand logos, and images are personal content (see [`NOTICE`](NOTICE)); fonts / HDR are third-party — check their licenses before reuse.
+- **Work media**: put images in `public/works/<slug>/` and reference them from the md with relative `works/<slug>/...` paths (works in a subdirectory deploy too). Images are tracked in git; videos are not (see `web/.gitignore`), so serve those from a CDN. Each section card's icon lives in `src/ui/WorkIcons.tsx`, keyed by section id.
+- Assets in `public/models/`, `public/textures/`, `public/fonts/` are tracked. Among them the character model is personal content (see [`NOTICE`](NOTICE)); fonts / HDR are third-party — check their licenses before reuse.
 - `scripts/compress-media.sh` uses ffmpeg to compress images / videos under `public` in place (max width 1920, H.264 video ~2Mbps), overwriting only when the result is smaller.
 
 ## Swapping the Character Model
 
-To use your own character, replace `public/models/me.glb` (its source is [`blender/sen.blend`](blender) at the repo root — edit it in Blender and export a glb over it), or rewrite `src/scene/Scene.tsx` with your own scene. The code looks these up in the glb **by object name**; whatever is missing, that feature breaks:
+To use your own character, replace `public/models/me.glb` (edit your scene in Blender and export a glb over it), or rewrite `src/scene/Scene.tsx` with your own scene. The code looks these up in the glb **by object name**; whatever is missing, that feature breaks:
 
 | The glb needs | What it does | If it's missing |
 | --- | --- | --- |
@@ -138,9 +134,7 @@ To add or remove a résumé entry, change `FOCUS_POINTS` + `Resume.tsx`'s entrie
 | Directory | Contents |
 | --- | --- |
 | [`web/`](web) | The front-end app (React Three Fiber + TypeScript); every code convention lives here |
-| [`blender/`](blender) | The 3D scene source `sen.blend` (character + camera animation + focus anchors) — what you edit before exporting the glb |
 | [`tutor/`](tutor) | Fork-it-yourself tutorials (deploy, stickers, eyes, intro3d model export) |
-| [`docs/`](docs) | The preview image used by this README |
 | [`CLAUDE.md`](CLAUDE.md) [`AGENTS.md`](AGENTS.md) | Conventions for AI coding assistants |
 | [`LICENSE`](LICENSE) [`NOTICE`](NOTICE) | License & content notice |
 
@@ -163,9 +157,9 @@ web/
     ui/
       Resume.tsx         résumé timeline (holds personal data)
       Works.tsx          works gallery + detail modal
-      LoadingScreen.tsx / NoiseOverlay.tsx / SocialIcons.tsx / ZooopLogo.tsx
+      LoadingScreen.tsx / NoiseOverlay.tsx / SocialIcons.tsx
   public/
-    models/  fonts/  images/  textures/   static assets
+    models/  fonts/  textures/   static assets
   scripts/compress-media.sh                media compression script (ffmpeg, in place)
 ```
 

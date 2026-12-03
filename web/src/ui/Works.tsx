@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type Ref } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type Ref } from 'react'
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeRaw from 'rehype-raw'
-import { WORKS, SECTION_COVERS, type WorkListItem, type WorkSection, type WorksLang } from '../data/works'
+import { WORKS, type WorkListItem, type WorkSection, type WorksLang } from '../data/works'
 import { getWorkDoc } from '../data/workDocs'
+import { WorkIcon } from './WorkIcons'
 
 const EASE = [0.22, 1, 0.36, 1]
 
@@ -31,7 +32,8 @@ function WorkLine({ item, onOpen }: { item: WorkListItem; onOpen: (item: WorkLis
   )
 }
 
-// 一张全高板块卡：左侧整高配图，右侧文字（编号 + 标题 + 清单）
+// 一张全高板块卡：编号 + 标题 + 居中图标。
+// 只有一个作品的板块：整张卡可点开详情（不再单列作品名）；多个作品时仍显示清单逐条点开。
 function SectionCard({
   section,
   data,
@@ -41,25 +43,33 @@ function SectionCard({
   data: WorksLang
   onOpen: (item: WorkListItem) => void
 }) {
-  const [coverError, setCoverError] = useState(false)
-  const cover = SECTION_COVERS[section.id]
+  const single = !section.groups && section.items?.length === 1 ? section.items[0] : null
+  const open = () => single && onOpen(single)
   return (
-    <div className="wk-card">
+    <div
+      className={single ? 'wk-card is-clickable' : 'wk-card'}
+      {...(single && {
+        role: 'button',
+        tabIndex: 0,
+        'aria-label': `${data.openLabel}: ${single.name}`,
+        onClick: open,
+        onKeyDown: (e: ReactKeyboardEvent) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            open()
+          }
+        },
+      })}
+    >
       <div className="wk-card-head">
         <span className="wk-card-no">{section.no}</span>
         <h3 className="wk-card-title">{section.title}</h3>
         <span className="wk-card-tagline">{section.tagline}</span>
       </div>
-      <div className="wk-card-cover">
-        {cover && !coverError ? (
-          <img src={cover} alt="" onError={() => setCoverError(true)} />
-        ) : (
-          <div className="wk-card-cover-ph" aria-hidden="true">
-            <span className="wk-card-cover-no">{section.no}</span>
-          </div>
-        )}
+      <div className="wk-card-icon">
+        <WorkIcon id={section.id} />
       </div>
-      <SectionWorks section={section} data={data} onOpen={onOpen} />
+      {!single && <SectionWorks section={section} data={data} onOpen={onOpen} />}
     </div>
   )
 }

@@ -225,7 +225,8 @@ canvas {
 /* 角标元数据小字 */
 .hero-meta {
   position: absolute;
-  font-size: clamp(9px, 0.9vw, 11px);
+  font-size: clamp(10px, 0.95vw, 12px);
+  font-weight: 500;
   letter-spacing: 0.26em;
   text-transform: uppercase;
   line-height: 1.6;
@@ -290,13 +291,13 @@ canvas {
   margin: 0.5em auto 0;
   max-width: min(660px, 88vw);
   font-family: 'Cormorant Upright', 'Chiron GoRound TC', 'PingFang SC', 'Microsoft YaHei', serif;
-  font-weight: 500;
-  font-size: clamp(8px, 1.05vw, 16px);
+  font-weight: 600;
+  font-size: clamp(9px, 1.15vw, 18px);
   line-height: 1.2;
   color: var(--ink);
 }
 
-/* 正文内 ZOOOP 链接：容器是 pointer-events:none，链接需单独开启可点 */
+/* 正文内链接：容器是 pointer-events:none，链接需单独开启可点 */
 .about-link {
   pointer-events: auto;
   color: inherit;
@@ -390,7 +391,7 @@ canvas {
 }
 
 .tl-entry:last-child {
-  /* 末条（zooop）尾部空间：与 .resume 底部 padding 合计约 70vh，
+  /* 末条尾部空间：与 .resume 底部 padding 合计约 70vh，
      使滚到底时末条顶部正好停在视口 30vh（NODE_LINE）处、动画走满第 250 帧 */
   padding-bottom: 38vh;
 }
@@ -408,7 +409,8 @@ canvas {
 
 .tl-period {
   font-family: 'Helvetica Neue', system-ui, sans-serif;
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 500;
   letter-spacing: 0.18em;
   color: rgba(244, 241, 234, 0.72);
   margin-bottom: 0.6em;
@@ -427,7 +429,7 @@ canvas {
   color: var(--ink);
 }
 
-/* HOTSAR / 坏打印机 logo：黑色线稿放在米色卡片上，保证可见且保留品牌原色 */
+/* 履历条目 logo：放在米色卡片上，保证深色线稿可见 */
 .tl-logo-chip {
   flex: none;
   display: inline-flex;
@@ -448,7 +450,8 @@ canvas {
 
 .tl-role {
   margin-top: 0.35em;
-  font-size: 15px;
+  font-size: 16px;
+  font-weight: 500;
   color: rgba(244, 241, 234, 0.8);
 }
 
@@ -463,7 +466,8 @@ canvas {
 .tl-points li {
   position: relative;
   padding-left: 1.1em;
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 500;
   line-height: 1.6;
   color: rgba(244, 241, 234, 0.95);
 }
@@ -544,24 +548,6 @@ canvas {
   border-color: rgba(244, 241, 234, 0.4);
   background: rgba(244, 241, 234, 0.06);
   transform: translateY(-2px);
-}
-
-/* ZOOOP 动态 logo */
-.zooop-logo-link {
-  pointer-events: auto;
-  display: inline-flex;
-  color: var(--ink);
-  transition: color 0.2s ease;
-}
-
-.zooop-logo-link:hover {
-  color: #ffd9b3;
-}
-
-.zooop-logo {
-  display: block;
-  height: 20.8px;
-  width: auto;
 }
 
 /* 中文履历：行距放宽一点更耐读 */
@@ -825,6 +811,18 @@ canvas {
   }
 }
 
+/* ---------- 页脚署名 ---------- */
+.site-footer {
+  position: relative;
+  z-index: 10;
+  padding: 28px 24px 34px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
 /* ---------- 作品集：编辑式索引 + 全屏接管 ---------- */
 .works {
   position: relative;
@@ -891,37 +889,38 @@ canvas {
 }
 
 /* 小横图：右侧错落（align-self 右对齐 + 内缩留白），不抢主体 */
-.wk-card-cover {
-  position: relative;
-  flex: none;
-  align-self: flex-end;
-  width: clamp(160px, 22vw, 240px);
-  margin-right: clamp(12px, 6%, 80px);
-  aspect-ratio: 3 / 2;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  background: #1d2124;
+.wk-card.is-clickable {
+  cursor: pointer;
+  transition: background 0.3s ease;
 }
-.wk-card-cover img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
+.wk-card.is-clickable:hover {
+  background: rgba(20, 26, 36, 0.8);
 }
-.wk-card-cover-ph {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(120% 120% at 30% 25%, rgba(48, 55, 60, 0.5), rgba(29, 33, 36, 0.98));
+.wk-card.is-clickable:focus-visible {
+  outline: 2px solid #ffd9b3;
+  outline-offset: -2px;
 }
-.wk-card-cover-no {
-  font-family: 'Cormorant Upright', 'Chiron GoRound TC', 'PingFang SC', serif;
-  font-size: clamp(40px, 7vw, 88px);
-  font-weight: 600;
-  line-height: 1;
-  color: rgba(244, 241, 234, 0.16);
+
+/* 板块图标：居中于标题下方的剩余空间 */
+.wk-card-icon {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(244, 241, 234, 0.82);
+  transition: color 0.3s ease;
+}
+.wk-card-icon svg {
+  width: clamp(88px, 16vh, 176px);
+  height: auto;
+  transition: transform 0.35s ease;
+}
+.wk-card.is-clickable:hover .wk-card-icon {
+  color: #ffd9b3;
+}
+.wk-card.is-clickable:hover .wk-card-icon svg {
+  transform: scale(1.06);
 }
 
 .wk-card-head {
@@ -1042,8 +1041,8 @@ canvas {
 }
 
 .wk-line-name {
-  font-size: clamp(13px, 1.35vw, 16px);
-  font-weight: 400;
+  font-size: clamp(14px, 1.45vw, 17px);
+  font-weight: 500;
   line-height: 1.35;
   letter-spacing: 0.01em;
   color: rgba(244, 241, 234, 0.9);
@@ -1266,14 +1265,16 @@ canvas {
   border: 1px solid var(--line);
 }
 .wk-detail-desc {
-  font-size: clamp(14px, 1.4vw, 16px);
+  font-size: clamp(15px, 1.5vw, 17px);
+  font-weight: 500;
   line-height: 1.8;
   color: rgba(244, 241, 234, 0.8);
 }
 
 /* markdown 正文排版 */
 .wk-md {
-  font-size: clamp(14px, 1.4vw, 16px);
+  font-size: clamp(15px, 1.5vw, 17px);
+  font-weight: 500;
   line-height: 1.8;
   color: rgba(244, 241, 234, 0.82);
 }

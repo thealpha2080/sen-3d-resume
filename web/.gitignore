@@ -8,10 +8,10 @@ dist-ssr
 .playwright-mcp
 *.log
 
-# 作品媒体（视频/大图）：体积大且属个人内容，不入 git。
-# 仅保留板块封面占位图（public/works/covers/），其余媒体请自行放置或走 CDN。
-public/works/*
-!public/works/covers/
+# 作品媒体：图片（作品详情 banner / 配图）入 git 以便部署；体积大的视频不入 git，请走 CDN。
+public/works/**/*.mp4
+public/works/**/*.mov
+public/works/**/*.webm
 
 # 压缩脚本日志
 scripts/compress-media.log
